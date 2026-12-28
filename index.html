@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>قطية الكرة</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:light;--bg:#eef5f0;--card:#fff;--ink:#17241c;--line:#dde7e0}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1712;--card:#18231c;--ink:#eef5f0;--line:#2b3a31}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1712;--card:#18231c;--ink:#eef5f0;--line:#2b3a31}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif;padding:16px}
+main{max-width:480px;margin:auto}h1{text-align:center}
+form,.row{display:flex;gap:8px;align-items:center}
+input{flex:1;min-width:0;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:#0b6b3a;color:#fff}
+.row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+.row span{flex:1;overflow-wrap:anywhere}.no{background:#b92f25}.x{background:none;color:var(--ink)}
+p{text-align:center}
+body{background:#0b6b3a}
+main{background:var(--card);border-radius:14px;padding:16px}
+h1{color:#1a9d4a;margin-top:0}
+.row{border:0;border-bottom:1px solid var(--line);border-radius:0}
+.row button:not(.no):not(.x){background:#1a9d4a}
+.row .no{background:#d9382c}
+.row{flex-wrap:wrap}.row button{padding:8px 10px}
+.row button.off,.row button.no.off,.row button.off:not(.no):not(.x){background:transparent;color:var(--ink);border:1px solid var(--line)}
+h2{margin:16px 0 4px;font-size:18px}.sum{display:flex;gap:8px;text-align:center}.sum div{flex:1;border:1px solid var(--line);border-radius:10px;padding:8px}.sum b{display:block;font-size:18px}
+input[type=date]{width:100%;box-sizing:border-box;flex:none}
+</style></head><body><main>
+<h1>⚽ قطية الكرة</h1>
+<input type="date" id="date" value="2026-12-28">
+<p id="day"></p>
+<div class="sum"><div>المجموع<b id="all"></b></div><div>المدفوع<b id="got"></b></div><div>المتبقي<b id="left"></b></div></div>
+<p>القطية للاعب: 1.750</p>
+<div id="list"></div>
+<p id="note">جاري التحميل…</p>
+</main>
+<script>
+const FEE=1.75,TEAMS=[['🔴 الفريق الأحمر',['بومجبل','الزيد','علي الأسطورة','العوضي','جلال','حمدي']],['🔵 الفريق الأزرق',['العمران','سعدون','بوعيسى','السري','بوعصام','بوسليمان']]];
+const $=id=>document.getElementById(id),el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+const URL_DB='https://qatiya-20ef5-default-rtdb.firebaseio.com/players';
+let saved={},ready=false,busy=0;
+function rows(){const d=$('date').value,m={};
+ TEAMS.forEach((t,i)=>t[1].forEach((n,j)=>m[d+'_'+i+'_'+j]={d,t:i,name:n,paid:false}));
+ for(const k in saved)if(saved[k].d===d)if(!m[k]||m[k].name===saved[k].name)m[k]=saved[k];return m}
+function draw(){
+ const m=rows(),list=$('list');let all=0,got=0;list.textContent='';
+ $('day').textContent=$('date').value?new Date($('date').value+'T12:00').toLocaleDateString('ar-KW-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'اختر التاريخ';
+ TEAMS.forEach((t,i)=>{list.append(el('h2',t[0]));
+  Object.keys(m).filter(k=>m[k].t===i&&!m[k].gone).forEach(k=>{const p=m[k],r=el('div','','row');all++;if(p.paid)got++;
+   const y=el('button','دفع',p.paid?'':'off'),no=el('button','لم يدفع',p.paid?'no off':'no'),x=el('button','✕','x');
+   y.onclick=()=>save(k,{...p,paid:true});no.onclick=()=>save(k,{...p,paid:false});
+   x.onclick=()=>{if(x.textContent==='✕'){x.textContent='حذف؟';return}save(k,{...p,gone:true})};
+   r.append(el('span',p.name),y,no,x);list.append(r)});
+  const f=el('form'),n=el('input');n.placeholder='أضف لاعب';n.maxLength=40;f.style.marginTop='8px';f.append(n,el('button','إضافة'));
+  f.onsubmit=e=>{e.preventDefault();const name=n.value.trim(),d=$('date').value;if(name&&d)save(d+'_x'+Date.now(),{d,t:i,name,paid:false})};
+  list.append(f)});
+ $('all').textContent=(all*FEE).toFixed(3);$('got').textContent=(got*FEE).toFixed(3);$('left').textContent=((all-got)*FEE).toFixed(3);
+}
+async function load(){if(busy)return;
+ try{const r=await fetch(URL_DB+'.json',{cache:'no-store'});if(!r.ok)throw 0;const v=await r.json()||{};if(busy)return;
+  if(!ready||JSON.stringify(v)!==JSON.stringify(saved)){saved=v;ready=true;draw()}$('note').textContent='القائمة مشتركة بين الجميع'}
+ catch(e){$('note').textContent='تعذر الاتصال، تأكد من الإنترنت'}}
+async function save(k,v){if(!ready||!$('date').value)return;busy++;const old=saved[k];saved[k]=v;draw();
+ try{const r=await fetch(URL_DB+'/'+k+'.json',{method:'PUT',body:JSON.stringify(v)});if(!r.ok)throw 0}
+ catch(e){old?saved[k]=old:delete saved[k];draw();$('note').textContent='ما انحفظ التغيير، حاول مرة ثانية'}
+ busy--}
+$('date').onchange=draw;
+draw();
+load();setInterval(load,4000);
+</script></body></html>
