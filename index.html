@@ -89,7 +89,7 @@ function draw(){
   row('pay',v.n,[['دفع',v.paid?'p':'',()=>save({['p/'+id+'/paid']:true}),off],['لم يدفع',v.paid?'':'r',()=>save({['p/'+id+'/paid']:false}),off]]);
  });
  const teams=admin?draft:data.ok||{};
- if(!admin&&!data.ok)add('teams','p','التشكيلة ما انعتمدت للحين');
+ if(!admin&&!data.ok)add('teams','p','التشكيلة ما اعتمدت للحين');
  else[['🔴 الفريق الأحمر',0],['🔵 الفريق الأزرق',1],['بدون فريق',undefined]].forEach(([title,t])=>{
   if(!admin&&t===undefined)return;
   add('teams','h3',title);
