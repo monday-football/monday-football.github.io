@@ -15,8 +15,9 @@ img{width:100%;border-radius:10px;margin-top:8px}
 </style></head><body><main>
 <h1>⚽ لعب الأثنين</h1>
 <p id="day"></p>
-<p>🕘 الساعة 9 · ملعب صحارى</p>
+<p id="info">🕘 الساعة 9 · ملعب صحارى</p>
 <p><a id="map" target="_blank">📍 لوكيشن الملعب</a></p>
+<p><button id="loc" hidden>✏️ تغيير الملعب واللوكيشن</button></p>
 <form id="f"><input id="n" placeholder="اكتب اسمك" maxlength="40"><button class="g">سجلني</button></form>
 <p><a id="tell" target="_blank" hidden>📤 بلّغ القروب</a></p>
 <details><summary>📋 اللاعبين المشاركين</summary><div id="names"></div>
@@ -32,7 +33,8 @@ img{width:100%;border-radius:10px;margin-top:8px}
 </main>
 <script>
 const PIN='1234';
-const MAP='https://maps.app.goo.gl/qmmhsQAXRJUQaPDQA?g_st=ic';
+let PLACE='ملعب صحارى',TIME='9';
+let MAP='https://maps.app.goo.gl/qmmhsQAXRJUQaPDQA?g_st=ic';
 const BASE='https://qatiya-20ef5-default-rtdb.firebaseio.com/v4/';
 const $=i=>document.getElementById(i);
 const iso=x=>x.toLocaleDateString('en-CA');
@@ -45,6 +47,13 @@ const OLD={'2026-12-28':{w:2,m:6,a:'بومجبل، الزيد، علي الأس�
 
 async function get(path){const r=await fetch(BASE+path+'.json',{cache:'no-store'});if(!r.ok)throw 0;return r.json()}
 async function write(path,value,method){const r=await fetch(BASE+path+'.json',{method,body:JSON.stringify(value)});if(!r.ok)throw 0}
+async function settings(){
+ const c=await get('settings')||{};
+ if(c.place)PLACE=c.place;
+ if(c.time)TIME=c.time;
+ if(String(c.map).startsWith('https://'))MAP=c.map;
+ $('info').textContent='🕘 الساعة '+TIME+' · '+PLACE;$('map').href=MAP;
+}
 async function seed(){
  let prev=null;const x=new Date(d);
  for(let i=0;i<4&&!prev;i++){x.setDate(x.getDate()-7);const o=await get(iso(x));if(o&&o.p)prev=o}
@@ -55,6 +64,7 @@ async function seed(){
 }
 async function load(){
  try{
+  await settings();
   data=await get(day)||{};
   if(!data.seeded){await seed();data=await get(day)||{}}
   ready=true;draw();$('note').textContent='';
@@ -100,69 +110,6 @@ function draw(){
  });
  $('fee').textContent='القطية للاعب: '+fee.toFixed(3);
  $('sum').textContent='المجموع '+(main.length*fee).toFixed(3)+' | المدفوع '+(k*fee).toFixed(3)+' | المتبقي '+((main.length-k)*fee).toFixed(3);
- $('tools').hidden=$('addH').hidden=!admin;
+ $('tools').hidden=$('addH').hidden=$('loc').hidden=!admin;
  $('send').hidden=!(admin&&data.ok);
- if(data.ok)$('send').href='https://wa.me/?text='+encodeURIComponent(MAP+'\n\n'+['🔴🔴🔴🔴🔴','🔵🔵🔵🔵🔵'].map((h,t)=>h+'\n'+p.filter(x=>data.ok[x[0]]===t).map(x=>x[1].n).join('\n')).join('\n\n')+'\n➖➖➖➖➖\nالقطية: '+fee.toFixed(3));
-}
-function keep(){localStorage.setItem('draft'+day,JSON.stringify(draft));draw()}
-async function register(input,res){
- const n=$(input).value.trim();if(!n||!ready)return;
- const count=list().filter(x=>!!x[1].res===res).length,max=res?3:12;
- if(count>=max){alert(res?'اكتمل الاحتياط':'اكتمل العدد، سجل احتياط');return}
- $(input).value='';remember(n);
- if(await save({['p/p'+Date.now()]:{n,paid:false,res}})){
-  $('tell').href='https://wa.me/?text='+encodeURIComponent('تم تسجيل '+n+(res?' احتياط':'')+' ✅\nالعدد '+list().filter(x=>!x[1].res).length+' من 12');
-  $('tell').hidden=false;
- }
-}
-async function history(){
- let h={};try{h=await get('history')||{}}catch(e){}
- h={...OLD,...h};$('hist').textContent='';
- Object.keys(h).sort().reverse().forEach(k=>{
-  const v=h[k],box=add('hist','details'),win=el('p');
-  win.textContent='الفائز: '+['','🔴 الأحمر','🔵 الأزرق','⚪ تعادل'][v.w]+(v.m?' بفارق '+v.m+' أهداف':'');
-  win.style.cssText='border-radius:8px;padding:10px;color:#fff;background:'+['','#a8323b','#1f5fb0','#6b7280'][v.w];
-  box.append(el('summary','📅 '+k),el('p','📍 ملعب صحارى'),win,el('p','🔴 '+v.a),el('p','🔵 '+v.b));
- });
-}
-$('addH').onclick=async()=>{
- const date=prompt('تاريخ المباراة',day);if(!/^\d{4}-\d\d-\d\d$/.test(date))return;
- const w=+prompt('الفائز؟ 1 أحمر، 2 أزرق، 3 تعادل');if(![1,2,3].includes(w))return;
- const m=w===3?0:+prompt('فارق الأهداف؟')||0;
- try{
-  const o=await get(date)||{},ok=o.ok||{};
-  const team=t=>Object.entries(o.p||{}).filter(x=>ok[x[0]]===t).map(x=>x[1].n).join('، ');
-  await write('history/'+date,{w,m,a:team(0),b:team(1)},'PUT');history();
- }catch(e){alert('ما انحفظ')}
-};
-async function photos(){
- let g={};try{g=await get('photos')||{}}catch(e){return}
- $('gal').textContent='';
- Object.keys(g).sort().reverse().forEach(k=>{
-  if(!String(g[k]).startsWith('data:image/'))return;
-  const box=add('gal','div'),i=el('img');i.src=g[k];box.append(i);
-  if(admin){const b=el('button','✕ حذف');b.onclick=async()=>{if(confirm('حذف الصورة؟')){await write('photos/'+k,null,'PUT');photos()}};box.append(b)}
- });
-}
-$('ph').onchange=async e=>{
- const files=[...e.target.files];e.target.value='';
- for(const f of files){
-  try{
-   const img=new Image();img.src=URL.createObjectURL(f);await img.decode();
-   const s=Math.min(1,1000/Math.max(img.width,img.height)),c=el('canvas');
-   c.width=img.width*s;c.height=img.height*s;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-   await write('photos/p'+Date.now(),c.toDataURL('image/jpeg',.7),'PUT');
-  }catch(x){alert('ما انرفعت الصورة')}
- }
- photos();
-};
-$('pics').ontoggle=()=>{if($('pics').open)photos()};
-$('arch').ontoggle=()=>{if($('arch').open)history()};
-$('f').onsubmit=e=>{e.preventDefault();register('n',false)};
-$('f2').onsubmit=e=>{e.preventDefault();register('n2',true)};
-$('adm').onclick=()=>{if(prompt('الرمز')===PIN){admin=true;draft=JSON.parse(localStorage.getItem('draft'+day))||{...data.ok};$('adm').hidden=true;draw();photos()}};
-$('ok').onclick=async()=>{if(await save({ok:draft}))alert('تم الاعتماد')};
-$('clr').onclick=()=>{draft={};keep()};
-$('fee').onclick=()=>{if(!admin)return;const v=parseFloat(prompt('القطية للاعب','1.750'));if(v>0)save({fee:v})};
-load();history();setInterval(load,5000);
-</script></body></html>
+ if(data.ok)$('send').href='https://wa.me/?text='+encodeURIComponent(MAP+'\n\n'+['🔴🔴🔴🔴🔴','🔵🔵🔵
