@@ -112,7 +112,11 @@ function draw(){
  $('sum').textContent='المجموع '+(main.length*fee).toFixed(3)+' | المدفوع '+(k*fee).toFixed(3)+' | المتبقي '+((main.length-k)*fee).toFixed(3);
  $('tools').hidden=$('addH').hidden=$('loc').hidden=!admin;
  $('send').hidden=!(admin&&data.ok);
- if(data.ok)$('send').href='https://wa.me/?text='+encodeURIComponent(MAP+'\n\n'+['🔴🔴🔴🔴🔴','🔵🔵🔵
+ const T=t=>p.filter(x=>data.ok[x[0]]===t).map(x=>x[1].n).join('\n');
+if(data.ok)$('send').href='https://wa.me/?text='+encodeURIComponent(
+MAP+'\n\n'+'🔴'.repeat(5)+'\n'+T(0)+'\n\n'+'🔵'.repeat(5)+'\n'+T(1)
++'\n➖➖➖➖➖\nالقطية: '+fee.toFixed(3));
+ //if(data.ok)$('send').href='https://wa.me/?text='+encodeURIComponent(MAP+'\n\n'+['🔴🔴🔴🔴🔴','🔵🔵🔵
 }
 function keep(){localStorage.setItem('draft'+day,JSON.stringify(draft));draw()}
 async function register(input,res){
