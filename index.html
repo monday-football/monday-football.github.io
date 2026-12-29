@@ -91,6 +91,7 @@ function draw(){
    if(x){const[id,v]=x;
     if(!mine.length)b.push(['هذا أنا','',()=>{if(confirm('أنت '+v.n+'؟')){remember(v.n);draw()}}]);
     if(admin||mine.includes(v.n))b.push(['✕','',()=>{if(confirm('حذف '+v.n+'؟'))save({['p/'+id]:null})}]);
+         if(admin)b.push(['✏️','',()=>{const n=(prompt('الاسم',v.n)||'').trim();if(n)save({['p/'+id+'/n']:n.slice(0,40)})}]);
    }
    row(box,(i+1)+'. '+(x?x[1].n:'ـــ'),b);
   }
