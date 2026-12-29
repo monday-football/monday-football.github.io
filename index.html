@@ -467,4 +467,9 @@ if(EN){
  new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});
  fix();
 }
+const bp=$('adm').parentNode;bp.append(lb);
+lb.textContent=EN?'AR':'EN';
+bp.style.cssText='display:flex;direction:ltr';
+$('adm').style.cssText=lb.style.cssText='width:48px;height:48px;padding:0';
+lb.style.marginLeft='auto'; 
 </script></body></html>
