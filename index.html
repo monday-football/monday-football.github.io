@@ -523,4 +523,16 @@ draw=()=>{
  const v=parseFloat(t);
  if(v>0&&await save({fee:v}))alert(EN?'Fee updated':'تغيرت القطية');
 };
+ const feeF=el('form'),feeI=el('input'),feeB=el('button',EN?'Save fee':'حفظ القطية');
+feeI.inputMode='decimal';feeI.placeholder=EN?'New fee, e.g. 2':'المبلغ الجديد، مثال 2';
+feeB.className='g';feeF.append(feeI,feeB);feeF.hidden=true;
+$('fee').parentNode.after(feeF);$('fee').onclick=null;
+feeF.onsubmit=async e=>{
+ e.preventDefault();
+ const v=parseFloat(feeI.value.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[٫،,]/g,'.'));
+ if(!(v>0)){alert(EN?'Write the amount':'اكتب المبلغ');return}
+ if(await save({fee:v})){feeI.value='';feeI.blur();alert(EN?'Fee updated':'تغيرت القطية')}
+};
+const draw6=draw;
+draw=()=>{draw6();feeF.style.display=admin?'flex':'none';feeF.hidden=!admin};
 </script></body></html>
