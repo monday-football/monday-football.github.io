@@ -472,4 +472,26 @@ lb.textContent=EN?'AR':'EN';
 bp.style.cssText='display:flex;direction:ltr';
 $('adm').style.cssText=lb.style.cssText='width:48px;height:48px;padding:0';
 lb.style.marginLeft='auto'; 
+ const fbB=el('button',EN?'Suggestions':'اقتراحات وشكاوي'),fbL=el('div');
+fbB.style.cssText='margin:auto;background:none;border:0;font-size:12px;text-decoration:underline;color:#d9bd7f';
+bp.insertBefore(fbB,lb);bp.after(fbL);bp.style.alignItems='center';
+async function fbShow(){
+ const m=await get('fb')||{},keys=Object.keys(m).sort().reverse();
+ fbL.textContent='';
+ if(!keys.length)fbL.append(el('p',EN?'No messages':'ما في رسائل'));
+ keys.forEach(k=>{
+  const p=el('p',m[k].d+' · '+m[k].t+' '),x=el('button','✕');
+  x.onclick=async()=>{if(confirm(EN?'Delete message?':'حذف الرسالة؟')){await write('fb/'+k,null,'PUT');fbShow()}};
+  p.append(x);fbL.append(p);
+ });
+}
+fbB.onclick=async()=>{
+ try{
+  if(admin){await fbShow();return}
+  const t=(prompt(EN?'Your suggestion or complaint':'اكتب اقتراحك أو شكوتك')||'').trim();
+  if(!t)return;
+  await write('fb/f'+Date.now(),{t:t.slice(0,500),d:iso(new Date())},'PUT');
+  alert(EN?'Sent, thank you':'وصلت، شكراً');
+ }catch(e){alert(EN?'Not sent':'ما انرسلت')}
+};
 </script></body></html>
