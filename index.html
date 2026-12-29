@@ -274,4 +274,54 @@ mb.onclick=async()=>{
  if(v>=2&&v<=30){await write('max',v,'PUT');MAX=v;draw()}
 };
 getMax();setInterval(getMax,5000); 
+ const fl=el('link');fl.rel='stylesheet';
+fl.href='https://fonts.googleapis.com/css2?family=Cairo:wght@600;900&display=swap';
+document.head.append(fl);
+const ib=el('button','🖼️ صورة التشكيلة'),iv=el('div');
+ib.className='g';ib.hidden=true;$('send').parentNode.after(ib,iv);
+const pic=new Image();pic.src='monday-logo.png';
+function teamCard(){
+ const T=t=>list().filter(x=>data.ok[x[0]]===t).map(x=>x[1].n);
+ const teams=[T(0),T(1)],rows=Math.max(teams[0].length,teams[1].length);
+ const c=el('canvas');c.width=1080;c.height=830+rows*82;
+ const g=c.getContext('2d'),H=c.height;
+ const bg=g.createLinearGradient(0,0,0,H);
+ bg.addColorStop(0,'#16294a');bg.addColorStop(1,'#060b15');
+ g.fillStyle=bg;g.fillRect(0,0,1080,H);
+ const gold=g.createLinearGradient(200,0,880,0);
+ gold.addColorStop(0,'#a8833f');gold.addColorStop(.5,'#f5df9e');gold.addColorStop(1,'#a8833f');
+ g.strokeStyle=gold;g.lineWidth=6;g.strokeRect(24,24,1032,H-48);
+ g.lineWidth=2;g.strokeRect(42,42,996,H-84);
+ g.direction='rtl';g.textAlign='center';
+ const text=(s,x,y,size,color,w,b)=>{g.fillStyle=color;g.font=(b||900)+' '+size+'px Cairo,sans-serif';g.fillText(s,x,y,w||920)};
+ const box=(x,y,w,h,color)=>{g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,22);g.fill()};
+ g.save();g.beginPath();g.arc(540,210,131,0,7);g.clip();
+ if(pic.naturalWidth)g.drawImage(pic,400,70,280,280);
+ g.restore();
+ text(d.toLocaleDateString('ar-KW-u-nu-latn',{day:'numeric',month:'long'}),540,415,52,gold);
+ text('الساعة '+TIME+'  ·  📍 '+PLACE,540,480,40,'#e8e2d2',920,600);
+ [[552,'#a8323b','الفريق الأحمر'],[70,'#1f5fb0','الفريق الأزرق']].forEach(([x,color,title],t)=>{
+  box(x,530,458,120+rows*82,'rgba(255,255,255,.06)');
+  box(x,530,458,92,color);
+  text(title,x+229,592,42,'#fff',420);
+  teams[t].forEach((n,i)=>text(n,x+229,695+i*82,42,'#f3eee0',420,600));
+ });
+ const y=680+rows*82;
+ box(260,y,560,90,gold);
+ text('القطية: '+(data.fee||1.75).toFixed(3)+' د.ك',540,y+61,42,'#14233c',520);
+ return c;
+}
+ib.onclick=async()=>{
+ try{await document.fonts.load('900 40px Cairo','لعب');await document.fonts.load('600 40px Cairo','لعب')}catch(e){}
+ const url=teamCard().toDataURL('image/png'),img=el('img'),sb=el('button','📤 مشاركة الصورة');
+ const blob=await(await fetch(url)).blob();
+ img.src=url;iv.textContent='';iv.append(sb,img);
+ sb.onclick=async()=>{
+  const f=new File([blob],'teams.png',{type:'image/png'});
+  try{await navigator.share({files:[f],text:'📍 '+MAP})}
+  catch(e){if(e.name!=='AbortError')alert('اضغط مطولاً على الصورة واحفظها')}
+ };
+};
+const draw3=draw;
+draw=()=>{draw3();ib.hidden=!(admin&&data.ok)};
 </script></body></html>
