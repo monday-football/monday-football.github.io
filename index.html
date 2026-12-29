@@ -244,4 +244,34 @@ draw=()=>{
  num.textContent='👥 المسجلين '+n+' من 12';
  fill.style.width=Math.min(100,n/12*100)+'%';
 };
+let MAX=12;
+const mb=el('button','✏️ عدد اللاعبين');mb.hidden=true;$('loc').after(' ',mb);
+const draw2=draw;
+draw=()=>{
+ draw2();
+ const n=list().filter(x=>!x[1].res).length,box=$('names');
+ while(box.children.length<MAX)row('names',(box.children.length+1)+'. ـــ',[]);
+ while(box.children.length>Math.max(MAX,n))box.lastChild.remove();
+ num.textContent='👥 المسجلين '+n+' من '+MAX;
+ fill.style.width=Math.min(100,n/MAX*100)+'%';
+ mb.hidden=!admin;
+};
+register=async(input,res)=>{
+ const name=$(input).value.trim();if(!name||!ready)return;
+ const count=list().filter(x=>!!x[1].res===res).length;
+ if(count>=(res?3:MAX)){alert(res?'اكتمل الاحتياط':'اكتمل العدد، سجل احتياط');return}
+ $(input).value='';remember(name);
+ if(await save({['p/p'+Date.now()]:{n:name,paid:false,res}})){
+  const total=list().filter(x=>!x[1].res).length;
+  $('tell').href='https://wa.me/?text='+encodeURIComponent('تم تسجيل '+name+(res?' احتياط':'')+' ✅\nالعدد '+total+' من '+MAX);
+  $('tell').hidden=false;
+ }
+};
+async function getMax(){try{MAX=await get('max')||12}catch(e){}if(ready)draw()}
+mb.onclick=async()=>{
+ const t=(prompt('كم لاعب؟',MAX)||'').replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);
+ const v=parseInt(t,10);
+ if(v>=2&&v<=30){await write('max',v,'PUT');MAX=v;draw()}
+};
+getMax();setInterval(getMax,5000); 
 </script></body></html>
