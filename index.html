@@ -535,4 +535,23 @@ feeF.onsubmit=async e=>{
 };
 const draw6=draw;
 draw=()=>{draw6();feeF.style.display=admin?'flex':'none';feeF.hidden=!admin};
+ const nb=el('button');
+nb.className='g';nb.style.cssText='display:none;width:100%;margin:8px 0';
+document.querySelector('h1').after(nb);
+async function nbCheck(){
+ if(admin)localStorage.setItem('owner','1');
+ if(!localStorage.getItem('owner'))return;
+ let m;try{m=await get('fb')||{}}catch(e){return}
+ const c=Object.keys(m).filter(k=>k>(localStorage.getItem('fbseen')||'')).length;
+ nb.style.display=c?'block':'none';
+ nb.textContent='🔔 '+(EN?'New messages: ':'رسائل جديدة: ')+c;
+}
+nb.onclick=async()=>{
+ if(!admin)await $('adm').onclick();
+ if(!admin)return;
+ const m=await get('fb')||{};
+ localStorage.setItem('fbseen',Object.keys(m).sort().pop()||'');
+ await fbShow();nb.style.display='none';fbL.scrollIntoView();
+};
+nbCheck();setInterval(nbCheck,5000);
 </script></body></html>
