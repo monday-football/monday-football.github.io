@@ -233,4 +233,15 @@ cin.onchange=async()=>{
  msg.remove();
 };
 $('pics').addEventListener('toggle',()=>{if($('pics').open)clips()});
+ const num=el('p'),bar=el('div'),fill=el('div');
+bar.style.cssText='height:10px;background:#0b1220;border-radius:9px;overflow:hidden;margin-bottom:14px';
+fill.style.cssText='height:100%;width:0;background:#b8975a';
+bar.append(fill);$('map').parentNode.after(num,bar);
+const oldDraw=draw;
+draw=()=>{
+ oldDraw();
+ const n=list().filter(x=>!x[1].res).length;
+ num.textContent='👥 المسجلين '+n+' من 12';
+ fill.style.width=Math.min(100,n/12*100)+'%';
+};
 </script></body></html>
