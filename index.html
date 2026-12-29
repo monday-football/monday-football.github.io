@@ -504,4 +504,16 @@ wb.onclick=async()=>{
  try{await navigator.clipboard.writeText(WM);alert(EN?'Copied. Open your bank app and choose WAMD':'انتسخ الرقم، افتح تطبيق البنك واختر ومض')}
  catch(e){prompt(EN?'Copy the number':'انسخ الرقم',WM)}
 };
+ const draw5=draw;
+draw=()=>{
+ draw5();
+ [...$('pay').children].forEach(r=>{
+  const n=r.firstChild.textContent;
+  r.querySelectorAll('button').forEach(b=>{
+   if(!b.disabled)return;
+   const go=b.onclick;b.disabled=false;
+   b.onclick=()=>{if(confirm(EN?'Are you '+n+'?':'أنت '+n+'؟')){remember(n);go()}};
+  });
+ });
+};
 </script></body></html>
