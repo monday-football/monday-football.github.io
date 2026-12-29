@@ -325,4 +325,58 @@ ib.onclick=async()=>{
 const draw3=draw;
 draw=()=>{draw3();ib.hidden=!(admin&&data.ok)};
  const draw4=draw;draw=()=>{draw4();const h=[...$('teams').children].find(e=>e.textContent==='بدون فريق');if(h&&!h.nextSibling)h.remove()};
+ let TEMP='';
+async function getTemp(){
+ TEMP='';
+ try{
+  let h=parseInt(TIME,10)||9;if(h<12)h+=12;
+  const u='https://api.open-meteo.com/v1/forecast?latitude=29.37&longitude=47.98&hourly=temperature_2m&timezone=Asia%2FKuwait';
+  const j=await(await fetch(u+'&start_date='+day+'&end_date='+day)).json();
+  const v=j.hourly.temperature_2m[h];
+  if(typeof v==='number')TEMP=Math.round(v)+'°';
+ }catch(e){}
+}
+const click0=ib.onclick;
+ib.onclick=async()=>{await getTemp();await click0()};
+const tj=el('link');tj.rel='stylesheet';
+tj.href='https://fonts.googleapis.com/css2?family=Tajawal:wght@500;700&display=swap';
+document.head.append(tj);
+const click1=ib.onclick;
+ib.onclick=async()=>{
+ try{await document.fonts.load('700 40px Tajawal','لعب');await document.fonts.load('500 40px Tajawal','لعب')}catch(e){}
+ await click1();
+};
+teamCard=()=>{
+ const T=t=>list().filter(x=>data.ok[x[0]]===t).map(x=>x[1].n);
+ const teams=[T(0),T(1)],rows=Math.max(teams[0].length,teams[1].length,5);
+ const c=el('canvas');c.width=1080;c.height=660+rows*82;
+ const g=c.getContext('2d'),H=c.height;
+ const bg=g.createLinearGradient(0,0,0,H);
+ bg.addColorStop(0,'#16294a');bg.addColorStop(1,'#060b15');
+ g.fillStyle=bg;g.fillRect(0,0,1080,H);
+ if(pic.naturalWidth){
+  g.save();g.globalAlpha=.11;g.beginPath();g.arc(540,H/2,468,0,7);g.clip();
+  g.drawImage(pic,40,H/2-500,1000,1000);g.restore();
+ }
+ const gold=g.createLinearGradient(200,0,880,0);
+ gold.addColorStop(0,'#a8833f');gold.addColorStop(.5,'#f5df9e');gold.addColorStop(1,'#a8833f');
+ g.strokeStyle=gold;g.lineWidth=6;g.strokeRect(24,24,1032,H-48);
+ g.lineWidth=2;g.strokeRect(42,42,996,H-84);
+ g.direction='rtl';g.textAlign='center';
+ const text=(s,x,y,size,color,w,b)=>{g.fillStyle=color;g.font=(b||700)+' '+size+'px Tajawal,sans-serif';g.fillText(s,x,y,w||920)};
+ const box=(x,y,w,h,color)=>{g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,22);g.fill()};
+ text(d.toLocaleDateString('ar-KW-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}),540,140,36,gold);
+ text('📍 '+PLACE,540,230,48,'#f5df9e');
+ text('🕘 الساعة '+TIME+(TEMP?'     🌡️ '+TEMP:''),540,310,44,'#f5df9e',920,500);
+ [[552,'#a8323b','الفريق الأحمر'],[70,'#1f5fb0','الفريق الأزرق']].forEach(([x,color,title],t)=>{
+  box(x,360,458,120+rows*82,'rgba(255,255,255,.05)');
+  box(x,360,458,92,color);
+  text(title,x+229,422,42,'#fff',420);
+  teams[t].forEach((n,i)=>text(n,x+229,525+i*82,42,'#f5df9e',420,500));
+ });
+ const y=510+rows*82;
+ box(260,y,560,90,gold);
+ text('القطية: '+(data.fee||1.75).toFixed(3)+' د.ك',540,y+61,42,'#14233c',520);
+ return c;
+};
 </script></body></html>
