@@ -379,4 +379,92 @@ teamCard=()=>{
  text('القطية: '+(data.fee||1.75).toFixed(3)+' د.ك',540,y+61,42,'#14233c',520);
  return c;
 };
+ const EN=localStorage.getItem('lang')==='en';
+const lb=el('button',EN?'عربي':'English');
+lb.onclick=()=>{localStorage.setItem('lang',EN?'ar':'en');location.reload()};
+document.querySelector('h1').after(lb);
+lb.style.cssText='display:block;margin:auto';
+if(EN){
+ const W=`⚽ لعب الأثنين=⚽ Monday Football
+لعب الأثنين=Monday Football
+📍 لوكيشن الملعب=📍 Pitch location
+✏️ تغيير الملعب واللوكيشن=✏️ Change pitch & location
+اكتب اسمك=Your name
+سجلني=Sign me up
+📤 بلّغ القروب=📤 Tell the group
+📋 اللاعبين المشاركين=📋 Players
+احتياط=Reserves
+اسم الاحتياط=Reserve name
+سجل احتياط=Join reserves
+👕 تقسيمة اللعب=👕 Teams
+✅ اعتماد التشكيلة=✅ Approve teams
+🗑️ مسح=🗑️ Clear
+📤 إرسال للقروب=📤 Send to group
+💰 القطية=💰 Match fee
+🏆 أرشيف اللعب=🏆 Match archive
+➕ إضافة نتيجة=➕ Add result
+📸 صور لعب الاثنين=📸 Photos & videos
+جاري التحميل…=Loading…
+هذا أنا=That's me
+دفع=Paid
+لم يدفع=Not paid
+التشكيلة ما اعتمدت للحين=Teams not approved yet
+🔴 الفريق الأحمر=🔴 Red team
+🔵 الفريق الأزرق=🔵 Blue team
+بدون فريق=No team
+🎥 مقاطع قصيرة (20 ثانية)=🎥 Short clips (20 sec)
+✕ حذف=✕ Delete
+⏳ جاري الرفع، لا تسكر الصفحة=⏳ Uploading, keep page open
+حاول مرة ثانية=Try again
+✏️ عدد اللاعبين=✏️ Number of players
+🖼️ صورة التشكيلة=🖼️ Lineup image
+📤 مشاركة الصورة=📤 Share image
+تعذر الاتصال=Connection failed
+ما انحفظ، حاول مرة ثانية=Not saved, try again
+ما انحفظ=Not saved
+تم التغيير=Changed
+تم الاعتماد=Approved
+الاسم=Name
+تاريخ المباراة=Match date
+الفائز؟ 1 أحمر، 2 أزرق، 3 تعادل=Winner? 1 Red, 2 Blue, 3 Draw
+فارق الأهداف؟=Goal difference?
+اسم الملعب=Pitch name
+الساعة=Time
+الصق رابط اللوكيشن=Paste location link
+الرابط لازم يبدأ بـ https://=Link must start with https://
+حذف الصورة؟=Delete photo?
+ما انرفعت الصورة=Photo upload failed
+القطية للاعب=Fee per player
+حذف المقطع؟=Delete clip?
+المقطع كبير، قصّه أقصر=Clip too big, trim it
+ما انرفع=Upload failed
+اكتمل الاحتياط=Reserves are full
+اكتمل العدد، سجل احتياط=List full, join reserves
+كم لاعب؟=How many players?
+الرمز=PIN
+اضغط مطولاً على الصورة واحفظها=Long press the image to save`;
+ const M=new Map(W.split('\n').map(x=>{const i=x.indexOf('=');return[x.slice(0,i),x.slice(i+1)]}));
+ const R=[[/^🕘 الساعة (.*) · ملعب صحارى$/,'🕘 $1 · Sahara Pitch'],[/^🕘 الساعة /,'🕘 '],
+ [/^👥 المسجلين (\d+) من (\d+)$/,'👥 Signed up: $1 of $2'],[/^القطية للاعب: /,'Fee per player: '],
+ [/^المجموع (\S+) \| المدفوع (\S+) \| المتبقي (\S+)$/,'Total $1 | Paid $2 | Left $3'],
+ [/^الفائز: 🔴 الأحمر/,'Winner: 🔴 Red'],[/^الفائز: 🔵 الأزرق/,'Winner: 🔵 Blue'],[/^الفائز: ⚪ تعادل/,'Draw ⚪'],
+ [/ بفارق (\d+) أهداف$/,' by $1 goals'],[/^▶️ مقطع /,'▶️ Clip '],[/^📍 ملعب صحارى$/,'📍 Sahara Pitch'],
+ [/^أنت (.*)؟$/,'Are you $1?'],[/^حذف (.*)؟$/,'Delete $1?']];
+ const tr=s=>{const t=String(s).trim();if(M.has(t))return M.get(t);return R.reduce((a,[x,y])=>a.replace(x,y),t)};
+ const fix=()=>{
+  const w=document.createTreeWalker(document.body,4);let n;
+  while(n=w.nextNode()){
+   if(n.parentNode===lb||n.parentNode.tagName==='SCRIPT'||!n.textContent.trim())continue;
+   const v=tr(n.textContent);if(v!==n.textContent.trim())n.textContent=v;
+  }
+  document.querySelectorAll('input[placeholder]').forEach(i=>{const v=tr(i.placeholder);if(v!==i.placeholder)i.placeholder=v});
+  const x=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  if($('day').textContent!==x)$('day').textContent=x;
+ };
+ const a0=window.alert,c0=window.confirm,p0=window.prompt;
+ window.alert=m=>a0(tr(m));window.confirm=m=>c0(tr(m));window.prompt=(m,v)=>p0(tr(m),v??'');
+ document.documentElement.lang='en';document.documentElement.dir='ltr';document.title='Monday Football';
+ new MutationObserver(fix).observe(document.body,{childList:true,subtree:true,characterData:true});
+ fix();
+}
 </script></body></html>
