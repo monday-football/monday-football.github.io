@@ -516,4 +516,11 @@ draw=()=>{
   });
  });
 };
+ $('fee').onclick=async()=>{
+ if(!admin){alert(EN?'Open the lock first 🔒':'افتح القفل 🔒 أول');return}
+ const t=(prompt(EN?'Fee per player':'القطية للاعب',(data.fee||1.75).toFixed(3))||'')
+  .replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[٫،,]/g,'.');
+ const v=parseFloat(t);
+ if(v>0&&await save({fee:v}))alert(EN?'Fee updated':'تغيرت القطية');
+};
 </script></body></html>
