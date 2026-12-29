@@ -494,4 +494,14 @@ fbB.onclick=async()=>{
   alert(EN?'Sent, thank you':'وصلت، شكراً');
  }catch(e){alert(EN?'Not sent':'ما انرسلت')}
 };
+ const WM='99882725',wm=el('div'),wb=el('button',EN?'📋 Copy number':'📋 نسخ الرقم');
+wm.style.cssText='text-align:center;border:1px solid #b8975a;border-radius:10px;padding:4px 10px 12px';
+const wn=el('p',WM);wn.style.cssText='font-size:26px;font-weight:bold;direction:ltr;margin:6px';
+wb.className='g';
+wm.append(el('p',EN?'💳 Pay by WAMD to':'💳 حوّل ومض على الرقم'),wn,wb);
+$('fee').parentNode.after(wm);
+wb.onclick=async()=>{
+ try{await navigator.clipboard.writeText(WM);alert(EN?'Copied. Open your bank app and choose WAMD':'انتسخ الرقم، افتح تطبيق البنك واختر ومض')}
+ catch(e){prompt(EN?'Copy the number':'انسخ الرقم',WM)}
+};
 </script></body></html>
