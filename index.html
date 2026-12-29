@@ -324,4 +324,5 @@ ib.onclick=async()=>{
 };
 const draw3=draw;
 draw=()=>{draw3();ib.hidden=!(admin&&data.ok)};
+ const draw4=draw;draw=()=>{draw4();const h=[...$('teams').children].find(e=>e.textContent==='بدون فريق');if(h&&!h.nextSibling)h.remove()};
 </script></body></html>
