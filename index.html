@@ -188,4 +188,45 @@ $('clr').onclick=()=>{draft={};keep()};
 $('fee').onclick=()=>{if(!admin)return;const v=parseFloat(prompt('القطية للاعب','1.750'));if(v>0)save({fee:v})};
 $('names').before($('f'),$('tell').parentNode);
 load();history();setInterval(load,5000);
+ const cin=el('input'),clist=el('div'),CL=el('div');
+cin.type='file';cin.accept='video/*';
+CL.append(el('h3','🎥 مقاطع قصيرة (20 ثانية)'),cin,clist);$('gal').after(CL);
+async function clips(){
+ let m={};try{m=await get('clips')||{}}catch(e){return}
+ clist.textContent='';
+ Object.keys(m).sort().reverse().forEach(k=>{
+  const box=el('p'),play=el('button','▶️ مقطع '+m[k].d);
+  play.onclick=async()=>{
+   play.disabled=true;play.textContent='جاري التحميل…';
+   try{
+    let s='';for(let i=0;i<m[k].c;i++)s+=await get('clipdata/'+k+'/'+i);
+    const v=el('video');v.controls=true;v.playsInline=true;v.style.width='100%';
+    v.src=URL.createObjectURL(await(await fetch(s)).blob());play.replaceWith(v);
+   }catch(e){play.disabled=false;play.textContent='حاول مرة ثانية'}
+  };
+  box.append(play);
+  if(admin){
+   const x=el('button','✕ حذف');
+   x.onclick=async()=>{if(confirm('حذف المقطع؟')){
+    await write('clips/'+k,null,'PUT');await write('clipdata/'+k,null,'PUT');clips()}};
+   box.append(x);
+  }
+  clist.append(box);
+ });
+}
+cin.onchange=async()=>{
+ const f=cin.files[0];cin.value='';if(!f)return;
+ if(f.size>25e6){alert('المقطع كبير، قصّه أقصر');return}
+ const msg=el('p','⏳ جاري الرفع، لا تسكر الصفحة');cin.after(msg);
+ try{
+  const r=new FileReader();
+  await new Promise((ok,no)=>{r.onload=ok;r.onerror=no;r.readAsDataURL(f)});
+  const s=r.result.replace('video/quicktime','video/mp4');
+  const k='c'+Date.now(),N=4e6,c=Math.ceil(s.length/N);
+  for(let i=0;i<c;i++)await write('clipdata/'+k+'/'+i,s.slice(i*N,(i+1)*N),'PUT');
+  await write('clips/'+k,{c,d:iso(new Date())},'PUT');clips();
+ }catch(e){alert('ما انرفع')}
+ msg.remove();
+};
+$('pics').addEventListener('toggle',()=>{if($('pics').open)clips()});
 </script></body></html>
