@@ -501,7 +501,7 @@ wb.className='g';
 wm.append(el('p',EN?'💳 Pay by WAMD to':'💳 حوّل ومض على الرقم'),wn,wb);
 $('fee').parentNode.after(wm);
 wb.onclick=async()=>{
- try{await navigator.clipboard.writeText(WM);alert(EN?'Copied. Open your bank app and choose WAMD':'انتسخ الرقم، افتح تطبيق البنك واختر ومض')}
+ try{await navigator.clipboard.writeText(WM);alert(EN?'Copied. Open your bank app and choose WAMD':'تم نسخ الرقم، افتح تطبيق البنك واختر ومض')}
  catch(e){prompt(EN?'Copy the number':'انسخ الرقم',WM)}
 };
  const draw5=draw;
